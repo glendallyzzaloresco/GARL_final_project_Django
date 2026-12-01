@@ -1,0 +1,400 @@
+{% extends "students/base.html" %}
+
+{% block content %}
+
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #17233b;
+            --muted: #718096;
+            --line: #e8edf4;
+            --blue: #315ee8;
+            --blue-dark: #244bc4;
+            --surface: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            background:
+                radial-gradient(ellipse at 85% 0%, rgba(84, 125, 255, 0.15), transparent 38rem),
+                #f5f7fb;
+            color: var(--ink);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-size: 18px;
+        }
+
+        .page {
+            width: min(1680px, calc(100% - 80px));
+            flex: 1 0 auto;
+            margin: 52px auto 0;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 28px;
+            margin-bottom: 38px;
+        }
+
+        .header-actions {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .eyebrow {
+            margin: 0 0 11px;
+            color: #244bc4;
+            font-size: 0.9rem;
+            font-weight: 750;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2.6rem, 4vw, 3.75rem);
+            font-weight: 750;
+            letter-spacing: -0.045em;
+        }
+
+        .subtitle {
+            margin: 14px 0 0;
+            color: #59677e;
+            font-size: 1.2rem;
+        }
+
+        .count-badge {
+            flex: 0 0 auto;
+            padding: 14px 20px;
+            border: 1px solid #c8d6ff;
+            border-radius: 999px;
+            background: #e5ecff;
+            color: #2146bb;
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .count-badge span {
+            margin-right: 4px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .records-card {
+            overflow: hidden;
+            border: 1px solid #d8e0ec;
+            border-radius: 22px;
+            background: var(--surface);
+            box-shadow: 0 24px 60px rgba(32, 54, 91, 0.11), 0 4px 12px rgba(32, 54, 91, 0.05);
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 28px 34px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .toolbar-title {
+            margin: 0;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .search-wrap {
+            position: relative;
+            width: min(420px, 100%);
+        }
+
+        .search-icon {
+            position: absolute;
+            top: 50%;
+            left: 13px;
+            width: 19px;
+            height: 19px;
+            color: #8b97aa;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            min-height: 58px;
+            padding: 14px 16px 14px 46px;
+            border: 1px solid #d5deeb;
+            border-radius: 10px;
+            outline: none;
+            background: #fbfcfe;
+            color: var(--ink);
+            font: inherit;
+            font-size: 1.05rem;
+            transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+        }
+
+        .search-input::placeholder {
+            color: #9aa5b5;
+        }
+
+        .search-input:focus {
+            border-color: #8ca7ff;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(49, 94, 232, 0.12);
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            padding: 19px 24px;
+            background: #263b67;
+            color: #ffffff;
+            font-size: 0.9rem;
+            font-weight: 750;
+            letter-spacing: 0.075em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 24px;
+            border-top: 1px solid #e7ecf3;
+            color: #35435b;
+            font-size: 1.1rem;
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            transition: background-color 140ms ease;
+        }
+
+        tbody tr:hover {
+            background: #f8faff;
+        }
+
+        .student-name {
+            color: #14213a;
+            font-weight: 650;
+        }
+
+        .student-id {
+            color: #53627a;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .course-chip {
+            display: inline-block;
+            padding: 7px 13px;
+            border: 1px solid #d5deff;
+            border-radius: 7px;
+            background: #edf1ff;
+            color: #304ca7;
+            font-size: 0.98rem;
+            font-weight: 600;
+        }
+
+        .action-buttons {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .email-link {
+            color: #3e4e67;
+            text-decoration: none;
+        }
+
+        .email-link:hover {
+            color: var(--blue-dark);
+            text-decoration: underline;
+        }
+
+        .empty {
+            padding: 52px 24px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .empty strong {
+            display: block;
+            margin-bottom: 6px;
+            color: #34425a;
+            font-size: 1.1rem;
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 0;
+                font-size: 17px;
+            }
+
+            .page {
+                width: calc(100% - 32px);
+                margin-top: 30px;
+            }
+
+            .page-header {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 16px;
+                margin-bottom: 22px;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+                gap: 10px;
+            }
+
+            .toolbar {
+                align-items: stretch;
+                flex-direction: column;
+                padding: 20px;
+            }
+
+            .search-wrap {
+                width: 100%;
+            }
+
+            th, td {
+                padding: 16px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+
+    <main class="page">
+        <header class="page-header">
+            <div>
+        
+                <h1>Student records</h1>
+                <p class="subtitle">View and search your student information.</p>
+            </div>
+            <div class="header-actions">
+                <div class="count-badge" aria-label="{{ total_count }} total student records">
+                    <span>{{ total_count }}</span> total students
+                </div>
+                <a href="{% url 'student_create' %}" class="btn btn-primary btn-lg">Add student</a>
+                <a href="{% url 'teacher_list' %}" class="btn btn-outline-primary btn-lg">Teachers</a>
+            </div>
+        </header>
+
+        <section class="records-card" aria-labelledby="records-heading">
+            <div class="toolbar">
+                <h2 class="toolbar-title" id="records-heading">All students</h2>
+                <form method="get" class="d-flex flex-wrap gap-2">
+                    <label class="visually-hidden" for="course-filter">Filter by course</label>
+                    <select class="form-select" id="course-filter" name="course" aria-label="Filter by course" onchange="this.form.submit()">
+                        <option value="">All courses</option>
+                        {% for course in courses %}
+                        <option value="{{ course }}" {% if selected_course == course %}selected{% endif %}>{{ course }}</option>
+                        {% endfor %}
+                    </select>
+                    <label class="visually-hidden" for="student-search">Search student records</label>
+                    <input class="form-control" id="student-search" type="search" name="q" value="{{ search_query }}" placeholder="Search students...">
+                    <button class="btn btn-primary" type="submit">Apply</button>
+                    {% if selected_course or search_query %}
+                    <a class="btn btn-outline-secondary" href="{% url 'student_list' %}">Clear</a>
+                    {% endif %}
+                </form>
+            </div>
+
+            <div class="table-scroll">
+                <table aria-label="Student records">
+                    <thead>
+                        <tr>
+                            <th scope="col">Student ID</th>
+                            <th scope="col">Full Name</th>
+                            <th scope="col">Age</th>
+                            <th scope="col">Course</th>
+                            <th scope="col">Email</th>
+                            <th scope="col">Year Level</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="student-rows">
+                        {% for student in students %}
+                        <tr class="student-row">
+                            <td class="student-id">{{ student.student_id|default:"Not assigned" }}</td>
+                            <td class="student-name">{{ student.full_name }}</td>
+                            <td>{{ student.age }}</td>
+                            <td><span class="course-chip">{{ student.course }}</span></td>
+                            <td><a class="email-link" href="mailto:{{ student.email }}">{{ student.email }}</a></td>
+                            <td><span class="course-chip">{{ student.year_level }}</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="{% url 'student_update' student.pk %}" class="btn btn-outline-primary">Edit</a>
+                                    <a href="{% url 'student_delete' student.pk %}" class="btn btn-outline-danger">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="empty">
+                                <strong>No matching student records</strong>
+                                Change the selected course or search term, or add a new student.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <nav class="d-flex justify-content-between align-items-center p-3" aria-label="Student table pagination">
+                <span>
+                    {% if total_count %}
+                    Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ total_count }} students
+                    {% else %}
+                    No students to display
+                    {% endif %}
+                    (page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }})
+                </span>
+                <div class="btn-group" role="group">
+                    {% if page_obj.has_previous %}
+                    <a class="btn btn-outline-primary" href="?q={{ search_query|urlencode }}&amp;course={{ selected_course|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>
+                    {% else %}
+                    <span class="btn btn-outline-secondary disabled" aria-disabled="true">Previous</span>
+                    {% endif %}
+                    {% if page_obj.has_next %}
+                    <a class="btn btn-outline-primary" href="?q={{ search_query|urlencode }}&amp;course={{ selected_course|urlencode }}&amp;page={{ page_obj.next_page_number }}">Next</a>
+                    {% else %}
+                    <span class="btn btn-outline-secondary disabled" aria-disabled="true">Next</span>
+                    {% endif %}
+                </div>
+            </nav>
+        </section>
+    </main>
+{% endblock %}

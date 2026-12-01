@@ -1,0 +1,393 @@
+{% extends "students/base.html" %}
+
+{% block content %}
+<style>
+    :root {
+        color-scheme: light;
+        --ink: #17233b;
+        --muted: #718096;
+        --line: #e8edf4;
+        --blue-dark: #244bc4;
+        --surface: #ffffff;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 0;
+        background:
+            radial-gradient(ellipse at 85% 0%, rgba(84, 125, 255, 0.15), transparent 38rem),
+            #f5f7fb;
+        color: var(--ink);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-size: 18px;
+    }
+
+    .page {
+        width: min(1560px, calc(100% - 80px));
+        flex: 1 0 auto;
+        margin: 48px auto 64px;
+    }
+
+    .page-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 32px;
+        margin-bottom: 30px;
+    }
+
+    .header-actions {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 10px;
+        color: #315ee8;
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+        width: 22px;
+        height: 2px;
+        border-radius: 2px;
+        background: currentColor;
+        content: "";
+    }
+
+    .page-header h1 {
+        margin: 0;
+        color: #17233b;
+        font-size: clamp(2.25rem, 3.5vw, 3.25rem);
+        font-weight: 780;
+        letter-spacing: -0.05em;
+        line-height: 1.08;
+    }
+
+    .subtitle {
+        margin: 12px 0 0;
+        color: #59677e;
+        font-size: 1.05rem;
+    }
+
+    .count-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex: 0 0 auto;
+        padding: 11px 16px;
+        border: 1px solid #d6e0ff;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #f3f6ff, #e9efff);
+        color: #2146bb;
+        font-size: 0.92rem;
+        font-weight: 650;
+    }
+
+    .count-badge span {
+        display: grid;
+        min-width: 28px;
+        height: 28px;
+        place-items: center;
+        border-radius: 8px;
+        background: #315ee8;
+        color: #fff;
+        font-size: 0.85rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .records-card {
+        overflow: hidden;
+        border: 1px solid #e0e7f1;
+        border-radius: 18px;
+        background: var(--surface);
+        box-shadow: 0 18px 48px rgba(32, 54, 91, 0.09), 0 3px 10px rgba(32, 54, 91, 0.04);
+    }
+
+    .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 22px 28px;
+        border-bottom: 1px solid #edf1f6;
+        background: linear-gradient(180deg, #fff, #fbfcff);
+    }
+
+    .toolbar-title {
+        margin: 0;
+        color: #1c2a43;
+        font-size: 1.08rem;
+        font-weight: 700;
+    }
+
+    .toolbar-caption {
+        margin: 4px 0 0;
+        color: #7a879b;
+        font-size: 0.88rem;
+    }
+
+    .table-scroll {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    th {
+        padding: 16px 20px;
+        background: #263b67;
+        color: #ffffff;
+        font-size: 0.76rem;
+        font-weight: 750;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    td {
+        padding: 20px;
+        border-top: 1px solid #e7ecf3;
+        color: #35435b;
+        font-size: 0.96rem;
+        white-space: nowrap;
+    }
+
+    tbody tr {
+        transition: background-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    tbody tr:hover {
+        background: #f8faff;
+    }
+
+    .teacher-name {
+        color: #14213a;
+        font-weight: 700;
+    }
+
+    .teacher-id {
+        color: #53627a;
+        font-weight: 650;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .info-chip {
+        display: inline-block;
+        padding: 6px 10px;
+        border: 1px solid #e0e7f4;
+        border-radius: 7px;
+        background: #f5f7fb;
+        color: #40516d;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .email-link {
+        color: #3e4e67;
+        text-decoration: none;
+    }
+
+    .email-link:hover {
+        color: var(--blue-dark);
+        text-decoration: underline;
+    }
+
+    .action-buttons {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .action-buttons .btn {
+        padding: 6px 11px;
+        border-radius: 7px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .empty {
+        padding: 52px 24px;
+        color: var(--muted);
+        text-align: center;
+    }
+
+    .empty strong {
+        display: block;
+        margin-bottom: 6px;
+        color: #34425a;
+        font-size: 1.1rem;
+    }
+
+    .pagination-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 16px 22px;
+        border-top: 1px solid #edf1f6;
+        color: #64728a;
+        font-size: 0.88rem;
+    }
+
+    .pagination-bar .btn {
+        border-radius: 7px;
+        font-size: 0.85rem;
+    }
+
+    @media (max-width: 640px) {
+        body {
+            padding: 0;
+            font-size: 17px;
+        }
+
+        .page {
+            width: calc(100% - 32px);
+            margin-top: 30px;
+            margin-bottom: 40px;
+        }
+
+        .page-header {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .header-actions {
+            width: 100%;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .toolbar {
+            align-items: stretch;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .pagination-bar {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        th, td {
+            padding: 14px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            scroll-behavior: auto !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+</style>
+
+<main class="page">
+    <header class="page-header">
+        <div>
+            <p class="eyebrow">Faculty directory</p>
+            <h1>Teacher records</h1>
+            <p class="subtitle">Manage teacher details, departments, and contact information.</p>
+        </div>
+        <div class="header-actions">
+            <div class="count-badge" aria-label="{{ total_count }} total teacher records">
+                <span>{{ total_count }}</span> teachers
+            </div>
+            <a href="{% url 'teacher_create' %}" class="btn btn-primary btn-lg">Add teacher</a>
+            <a href="{% url 'student_list' %}" class="btn btn-outline-primary btn-lg">Students</a>
+        </div>
+    </header>
+
+    <section class="records-card" aria-labelledby="teacher-records-heading">
+        <div class="toolbar">
+            <div>
+                <h2 class="toolbar-title" id="teacher-records-heading">All teachers</h2>
+                <p class="toolbar-caption">Teacher details and employment information</p>
+            </div>
+        </div>
+        <div class="table-scroll">
+            <table aria-label="Teacher records">
+                <thead>
+                    <tr>
+                        <th scope="col">Employee ID</th>
+                        <th scope="col">Full name</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Department</th>
+                        <th scope="col">Specialization</th>
+                        <th scope="col">Contact number</th>
+                        <th scope="col">Date hired</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for teacher in teachers %}
+                    <tr>
+                        <td class="teacher-id">{{ teacher.employee_id }}</td>
+                        <td class="teacher-name">{{ teacher.full_name }}</td>
+                        <td><a class="email-link" href="mailto:{{ teacher.email }}">{{ teacher.email }}</a></td>
+                        <td><span class="info-chip">{{ teacher.department }}</span></td>
+                        <td><span class="info-chip">{{ teacher.specialization }}</span></td>
+                        <td>{{ teacher.contact_number }}</td>
+                        <td>{{ teacher.date_hired|date:"M j, Y" }}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{% url 'teacher_update' teacher.pk %}" class="btn btn-outline-primary">Edit</a>
+                                <a href="{% url 'teacher_delete' teacher.pk %}" class="btn btn-outline-danger">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="empty">
+                            <strong>No teacher records yet</strong>
+                            Add a teacher to get started.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <nav class="pagination-bar" aria-label="Teacher table pagination">
+            <span>
+                {% if total_count %}
+                Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ total_count }} teachers
+                {% else %}
+                No teachers to display
+                {% endif %}
+                (page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }})
+            </span>
+            <div class="btn-group" role="group">
+                {% if page_obj.has_previous %}
+                <a class="btn btn-outline-primary" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                {% else %}
+                <span class="btn btn-outline-secondary disabled" aria-disabled="true">Previous</span>
+                {% endif %}
+                {% if page_obj.has_next %}
+                <a class="btn btn-outline-primary" href="?page={{ page_obj.next_page_number }}">Next</a>
+                {% else %}
+                <span class="btn btn-outline-secondary disabled" aria-disabled="true">Next</span>
+                {% endif %}
+            </div>
+        </nav>
+    </section>
+</main>
+{% endblock %}

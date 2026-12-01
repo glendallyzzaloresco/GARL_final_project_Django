@@ -1,0 +1,25 @@
+{% extends 'students/base.html' %}
+
+{% block content %}
+<main class="container py-5 flex-grow-1">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <section class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4 p-md-5 text-center">
+                    <span class="badge rounded-pill text-bg-danger mb-3">Delete record</span>
+                    <h2 class="h3 fw-bold mb-3">Delete {{ student.full_name }}?</h2>
+                    <p class="text-secondary mb-4">
+                        This will permanently remove this student record. This action cannot be undone.
+                    </p>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <a href="{% url 'student_list' %}" class="btn btn-outline-secondary me-2">Cancel</a>
+                        <button type="submit" class="btn btn-danger">Delete student</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+{% endblock %}
