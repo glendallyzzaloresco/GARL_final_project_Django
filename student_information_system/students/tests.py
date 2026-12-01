@@ -176,12 +176,10 @@ class TeacherCrudViewTests(TestCase):
             first_name='Jordan',
             middle_name='M',
             last_name='Lee',
-            employee_id=1001,
+            employee_id='23-SC-E001',
             email='jordan@example.com',
             department='Science',
             specialization='Biology',
-            contact_number='555-0123',
-            date_hired='2022-08-15',
         )
 
     def teacher_data(self, **overrides):
@@ -189,19 +187,22 @@ class TeacherCrudViewTests(TestCase):
             'first_name': 'Jordan',
             'middle_name': 'M',
             'last_name': 'Lee',
-            'employee_id': 1001,
+            'employee_id': '23-SC-E001',
             'email': 'jordan@example.com',
             'department': 'Science',
             'specialization': 'Biology',
-            'contact_number': '555-0123',
-            'date_hired': '2022-08-15',
         }
         data.update(overrides)
         return data
 
     def test_create_teacher_and_auto_increment_employee_id(self):
         response = self.client.get(reverse('teacher_create'))
-        self.assertEqual(response.context['form']['employee_id'].value(), 1002)
+        self.assertEqual(
+            response.context['form']['employee_id'].value(),
+            '23-SC-E002',
+        )
+        self.assertNotContains(response, 'Contact number')
+        self.assertNotContains(response, 'Date hired')
 
         response = self.client.post(
             reverse('teacher_create'),
@@ -209,7 +210,7 @@ class TeacherCrudViewTests(TestCase):
                 first_name='Taylor',
                 middle_name='',
                 last_name='Morgan',
-                employee_id=1002,
+                employee_id='23-SC-E002',
                 email='taylor@example.com',
             ),
             follow=True,
@@ -217,18 +218,23 @@ class TeacherCrudViewTests(TestCase):
 
         self.assertRedirects(response, reverse('teacher_list'))
         self.assertContains(response, 'Teacher added successfully.')
-        self.assertTrue(Teacher.objects.filter(employee_id=1002).exists())
+        self.assertTrue(
+            Teacher.objects.filter(employee_id='23-SC-E002').exists()
+        )
 
     def test_update_teacher_fields_and_employee_id(self):
         response = self.client.post(
             reverse('teacher_update', args=[self.teacher.pk]),
-            self.teacher_data(employee_id=2001, department='Engineering'),
+            self.teacher_data(
+                employee_id='23-SC-E2001',
+                department='Engineering',
+            ),
             follow=True,
         )
 
         self.assertRedirects(response, reverse('teacher_list'))
         self.teacher.refresh_from_db()
-        self.assertEqual(self.teacher.employee_id, 2001)
+        self.assertEqual(self.teacher.employee_id, '23-SC-E2001')
         self.assertEqual(self.teacher.department, 'Engineering')
 
     def test_teacher_email_and_employee_id_must_be_unique(self):
@@ -236,7 +242,7 @@ class TeacherCrudViewTests(TestCase):
             reverse('teacher_create'),
             self.teacher_data(
                 first_name='Taylor',
-                employee_id=1002,
+                employee_id='23-SC-E002',
             ),
         )
         self.assertEqual(duplicate_email.status_code, 200)
@@ -246,6 +252,7 @@ class TeacherCrudViewTests(TestCase):
             reverse('teacher_create'),
             self.teacher_data(
                 first_name='Taylor',
+                employee_id='23-SC-E001',
                 email='taylor@example.com',
             ),
         )
@@ -267,12 +274,10 @@ class TeacherCrudViewTests(TestCase):
         for index in range(10):
             Teacher.objects.create(
                 first_name=f'Teacher{index}',
-                employee_id=2000 + index,
+                employee_id=f'23-SC-E{2000 + index:03d}',
                 email=f'teacher{index}@example.com',
                 department='Science',
                 specialization='Physics',
-                contact_number='555-0123',
-                date_hired='2022-08-15',
             )
 
         response = self.client.get(reverse('teacher_list'))
@@ -283,3 +288,18 @@ class TeacherCrudViewTests(TestCase):
         self.assertContains(response, 'Jordan M Lee')
         self.assertContains(response, 'Teacher table pagination')
         self.assertContains(response, 'records-card')
+
+    def test_employee_id_must_use_format(self):
+        response = self.client.post(
+            reverse('teacher_create'),
+            self.teacher_data(
+                first_name='Taylor',
+                employee_id='2',
+                email='taylor@example.com',
+            ),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(
+            Teacher.objects.filter(email='taylor@example.com').exists()
+        )

@@ -306,7 +306,7 @@
         <div>
             <p class="eyebrow">Faculty directory</p>
             <h1>Teacher records</h1>
-            <p class="subtitle">Manage teacher details, departments, and contact information.</p>
+            <p class="subtitle">Manage teacher details, departments, and specializations.</p>
         </div>
         <div class="header-actions">
             <div class="count-badge" aria-label="{{ total_count }} total teacher records">
@@ -333,8 +333,6 @@
                         <th scope="col">Email</th>
                         <th scope="col">Department</th>
                         <th scope="col">Specialization</th>
-                        <th scope="col">Contact number</th>
-                        <th scope="col">Date hired</th>
                         <th scope="col">Actions</th>
                     </tr>
                 </thead>
@@ -346,8 +344,6 @@
                         <td><a class="email-link" href="mailto:{{ teacher.email }}">{{ teacher.email }}</a></td>
                         <td><span class="info-chip">{{ teacher.department }}</span></td>
                         <td><span class="info-chip">{{ teacher.specialization }}</span></td>
-                        <td>{{ teacher.contact_number }}</td>
-                        <td>{{ teacher.date_hired|date:"M j, Y" }}</td>
                         <td>
                             <div class="action-buttons">
                                 <a href="{% url 'teacher_update' teacher.pk %}" class="btn btn-outline-primary">Edit</a>
@@ -357,7 +353,7 @@
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="8" class="empty">
+                        <td colspan="6" class="empty">
                             <strong>No teacher records yet</strong>
                             Add a teacher to get started.
                         </td>

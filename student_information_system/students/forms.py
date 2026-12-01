@@ -1,5 +1,7 @@
+import re
+
 from django import forms
-from django.db.models import Max
+from django.core.exceptions import ValidationError
 from .models import Student, Teacher
 
 
@@ -42,23 +44,31 @@ class TeacherForm(forms.ModelForm):
             'email',
             'department',
             'specialization',
-            'contact_number',
-            'date_hired',
         ]
-        widgets = {
-            'date_hired': forms.DateInput(attrs={'type': 'date'}),
-        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields['middle_name'].label = 'Middle name / initial'
         self.fields['middle_name'].help_text = 'Optional; up to 2 characters.'
         self.fields['employee_id'].label = 'Employee ID'
-        self.fields['employee_id'].widget.attrs.update({'min': 1})
+        self.fields['employee_id'].widget.attrs.update({
+            'placeholder': 'e.g. 23-SC-E001',
+            'pattern': r'23-SC-E\d{3,}',
+        })
         for field in self.fields.values():
             field.widget.attrs['class'] = 'form-control'
         if not self.instance.pk and not self.initial.get('employee_id'):
-            current_max = Teacher.objects.aggregate(Max('employee_id'))[
-                'employee_id__max'
-            ]
-            self.initial['employee_id'] = (current_max or 0) + 1
+            highest_number = 0
+            for employee_id in Teacher.objects.values_list(
+                'employee_id', flat=True
+            ):
+                match = re.fullmatch(r'23-SC-E(\d{3,})', employee_id)
+                if match:
+                    highest_number = max(highest_number, int(match.group(1)))
+            self.initial['employee_id'] = f'23-SC-E{highest_number + 1:03d}'
+
+    def clean_employee_id(self):
+        employee_id = self.cleaned_data['employee_id'].strip().upper()
+        if not re.fullmatch(r'23-SC-E\d{3,}', employee_id):
+            raise ValidationError('Use the format 23-SC-E001 for the Employee ID.')
+        return employee_id
