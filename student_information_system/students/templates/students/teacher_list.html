@@ -141,6 +141,13 @@
         font-size: 0.88rem;
     }
 
+    .filter-form {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: min(360px, 100%);
+    }
+
     .table-scroll {
         overflow-x: auto;
     }
@@ -283,6 +290,10 @@
             padding: 20px;
         }
 
+        .filter-form {
+            width: 100%;
+        }
+
         .pagination-bar {
             align-items: flex-start;
             flex-direction: column;
@@ -323,6 +334,24 @@
                 <h2 class="toolbar-title" id="teacher-records-heading">All teachers</h2>
                 <p class="toolbar-caption">Teacher details and employment information</p>
             </div>
+            <form method="get" class="filter-form">
+                <label class="visually-hidden" for="department-filter">Filter by department</label>
+                <select
+                    class="form-select"
+                    id="department-filter"
+                    name="department"
+                    aria-label="Filter by department"
+                    onchange="this.form.submit()"
+                >
+                    <option value="">All departments</option>
+                    {% for department in departments %}
+                    <option value="{{ department }}" {% if selected_department == department %}selected{% endif %}>{{ department }}</option>
+                    {% endfor %}
+                </select>
+                {% if selected_department %}
+                <a class="btn btn-outline-secondary" href="{% url 'teacher_list' %}">Clear</a>
+                {% endif %}
+            </form>
         </div>
         <div class="table-scroll">
             <table aria-label="Teacher records">
@@ -373,12 +402,12 @@
             </span>
             <div class="btn-group" role="group">
                 {% if page_obj.has_previous %}
-                <a class="btn btn-outline-primary" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                <a class="btn btn-outline-primary" href="?department={{ selected_department|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>
                 {% else %}
                 <span class="btn btn-outline-secondary disabled" aria-disabled="true">Previous</span>
                 {% endif %}
                 {% if page_obj.has_next %}
-                <a class="btn btn-outline-primary" href="?page={{ page_obj.next_page_number }}">Next</a>
+                <a class="btn btn-outline-primary" href="?department={{ selected_department|urlencode }}&amp;page={{ page_obj.next_page_number }}">Next</a>
                 {% else %}
                 <span class="btn btn-outline-secondary disabled" aria-disabled="true">Next</span>
                 {% endif %}

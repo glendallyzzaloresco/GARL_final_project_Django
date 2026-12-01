@@ -13,13 +13,17 @@ class StudentCrudViewTests(TestCase):
             course='Computer Science',
             email='alex@example.com',
             year_level=2,
-            student_id='STU0000001',
+            student_id='23-SC-S001',
         )
 
     def test_student_form_shows_student_id_example(self):
         response = self.client.get(reverse('student_create'))
 
-        self.assertContains(response, 'placeholder="e.g. SC-23-001"')
+        self.assertContains(response, 'placeholder="e.g. 23-SC-S001"')
+        self.assertEqual(
+            response.context['form']['student_id'].value(),
+            '23-SC-S002',
+        )
 
     def test_update_student(self):
         response = self.client.post(
@@ -32,7 +36,7 @@ class StudentCrudViewTests(TestCase):
                 'course': 'Information Systems',
                 'email': 'alex.updated@example.com',
                 'year_level': 3,
-                'student_id': 'STU0000001',
+                'student_id': '23-SC-S001',
             },
             follow=True,
         )
@@ -54,7 +58,7 @@ class StudentCrudViewTests(TestCase):
                 'course': 'Computer Science',
                 'email': 'taylor@example.com',
                 'year_level': 1,
-                'student_id': 'STU0000002',
+                'student_id': '23-SC-S002',
             },
             follow=True,
         )
@@ -99,7 +103,7 @@ class StudentCrudViewTests(TestCase):
                 age=20,
                 course='Computer Science',
                 email=f'computer{index}@example.com',
-                student_id=f'CS{index:08d}',
+                student_id=f'23-SC-S{index + 2:03d}',
             )
         Student.objects.create(
             first_name='Art',
@@ -107,7 +111,7 @@ class StudentCrudViewTests(TestCase):
             age=20,
             course='Fine Arts',
             email='art@example.com',
-            student_id='ART0000001',
+            student_id='23-SC-S012',
         )
 
         response = self.client.get(
@@ -132,7 +136,7 @@ class StudentCrudViewTests(TestCase):
             age=19,
             course='Fine Arts',
             email='taylor.arts@example.com',
-            student_id='ART0000002',
+            student_id='23-SC-S002',
         )
 
         response = self.client.get(reverse('student_list'))
@@ -160,7 +164,7 @@ class StudentCrudViewTests(TestCase):
                 'course': 'Computer Science',
                 'email': 'long.middle@example.com',
                 'year_level': 1,
-                'student_id': 'STU0000002',
+                'student_id': '23-SC-S002',
             },
         )
 
@@ -288,6 +292,33 @@ class TeacherCrudViewTests(TestCase):
         self.assertContains(response, 'Jordan M Lee')
         self.assertContains(response, 'Teacher table pagination')
         self.assertContains(response, 'records-card')
+
+    def test_teacher_list_filters_by_department_and_keeps_filter_in_pagination(self):
+        for index in range(11):
+            Teacher.objects.create(
+                first_name=f'EducationTeacher{index}',
+                employee_id=f'23-SC-E{3000 + index:03d}',
+                email=f'education{index}@example.com',
+                department='Education',
+                specialization='Teaching',
+            )
+
+        response = self.client.get(
+            reverse('teacher_list'),
+            {'department': 'Education'},
+        )
+
+        self.assertEqual(response.context['total_count'], 11)
+        self.assertEqual(len(response.context['teachers']), 10)
+        self.assertTrue(response.context['page_obj'].has_next())
+        self.assertTrue(
+            all(
+                teacher.department == 'Education'
+                for teacher in response.context['teachers']
+            )
+        )
+        self.assertContains(response, 'value="Education" selected')
+        self.assertContains(response, 'department=Education&amp;page=2')
 
     def test_employee_id_must_use_format(self):
         response = self.client.post(

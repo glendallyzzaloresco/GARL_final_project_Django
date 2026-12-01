@@ -97,8 +97,15 @@ def student_list(request):
 
 def teacher_list(request):
     teachers = Teacher.objects.all().order_by('employee_id')
+    department = request.GET.get('department', '').strip()
+    if department:
+        teachers = teachers.filter(department=department)
+
     total_count = teachers.count()
     page_obj = Paginator(teachers, 10).get_page(request.GET.get('page'))
+    departments = Teacher.objects.order_by('department').values_list(
+        'department', flat=True
+    ).distinct()
     return render(
         request,
         'students/teacher_list.html',
@@ -106,6 +113,8 @@ def teacher_list(request):
             'teachers': page_obj.object_list,
             'page_obj': page_obj,
             'total_count': total_count,
+            'departments': departments,
+            'selected_department': department,
         },
     )
 
