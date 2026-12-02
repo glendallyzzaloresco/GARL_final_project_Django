@@ -3,6 +3,31 @@ from django.urls import reverse
 from .models import Student, Teacher
 
 
+class InformationPageTests(TestCase):
+    def test_root_redirects_to_home(self):
+        response = self.client.get('/')
+
+        self.assertRedirects(response, reverse('home'))
+
+    def test_home_page_shows_navigation_and_student_actions(self):
+        response = self.client.get(reverse('home'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'students/home.html')
+        self.assertContains(response, 'School records,')
+        self.assertContains(response, reverse('student_list'))
+        self.assertContains(response, reverse('teacher_list'))
+        self.assertContains(response, reverse('about'))
+
+    def test_about_page_explains_system_sections(self):
+        response = self.client.get(reverse('about'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'students/about.html')
+        self.assertContains(response, 'Student records')
+        self.assertContains(response, 'Teacher directory')
+
+
 class StudentCrudViewTests(TestCase):
     def setUp(self):
         self.student = Student.objects.create(

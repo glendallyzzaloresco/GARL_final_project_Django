@@ -2,7 +2,6 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
-from django.http import HttpResponse
 from .models import Student, Teacher
 from .forms import StudentForm, TeacherForm
 
@@ -55,10 +54,10 @@ def student_delete(request, pk):
     )
 
 def home(request):
-    return HttpResponse("Welcome to the Home Page!")
+    return render(request, 'students/home.html')
 
 def about(request):
-    return HttpResponse ("This is the About Page.")
+    return render(request, 'students/about.html')
 
 def student_list(request):
     students = Student.objects.all().order_by('pk')

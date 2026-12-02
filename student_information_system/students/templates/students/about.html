@@ -1,0 +1,197 @@
+{% extends "students/base.html" %}
+
+{% block content %}
+<style>
+    .about-page {
+        width: min(1080px, calc(100% - 48px));
+        flex: 1 0 auto;
+        margin: 52px auto 0;
+        color: #17233b;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .about-intro {
+        max-width: 800px;
+        margin-bottom: 30px;
+    }
+
+    .about-eyebrow {
+        margin: 0 0 12px;
+        color: #3156bf;
+        font-size: 0.86rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+
+    .about-title {
+        margin: 0;
+        color: #14213a;
+        font-size: clamp(2.4rem, 5vw, 4rem);
+        font-weight: 800;
+        letter-spacing: -0.05em;
+        line-height: 1.08;
+    }
+
+    .about-lead {
+        max-width: 720px;
+        margin: 18px 0 0;
+        color: #5d6b82;
+        font-size: 1.16rem;
+        line-height: 1.75;
+    }
+
+    .about-panel {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(220px, 0.75fr);
+        gap: 28px;
+        padding: clamp(26px, 5vw, 48px);
+        border: 1px solid #dce5f4;
+        border-radius: 24px;
+        background: linear-gradient(135deg, #fff, #f1f5ff);
+        box-shadow: 0 20px 48px rgba(32, 54, 91, 0.08);
+    }
+
+    .about-panel h2 {
+        margin: 0 0 12px;
+        color: #17233b;
+        font-size: 1.45rem;
+        font-weight: 750;
+    }
+
+    .about-panel p {
+        margin: 0;
+        color: #5f6e85;
+        line-height: 1.8;
+    }
+
+    .about-aside {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 12px;
+        padding: 20px;
+        border: 1px solid #dce5f4;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.8);
+    }
+
+    .about-aside span {
+        display: block;
+        color: #6b7890;
+        font-size: 0.86rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .about-aside strong {
+        color: #2e51b8;
+        font-size: 1.1rem;
+    }
+
+    .about-section-title {
+        margin: 38px 0 16px;
+        color: #17233b;
+        font-size: 1.35rem;
+        font-weight: 750;
+    }
+
+    .about-cards {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .about-card {
+        padding: 24px;
+        border: 1px solid #e0e7f0;
+        border-radius: 18px;
+        background: #fff;
+    }
+
+    .about-card h3 {
+        margin: 0 0 8px;
+        color: #1b2b49;
+        font-size: 1.05rem;
+        font-weight: 750;
+    }
+
+    .about-card p {
+        margin: 0;
+        color: #65738a;
+        line-height: 1.7;
+    }
+
+    .about-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin: 26px 0 56px;
+    }
+
+    @media (max-width: 700px) {
+        .about-page {
+            width: min(100% - 32px, 600px);
+            margin-top: 30px;
+        }
+
+        .about-panel {
+            grid-template-columns: 1fr;
+        }
+
+        .about-cards {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<main class="about-page">
+    <header class="about-intro">
+        <p class="about-eyebrow">About the platform</p>
+        <h2 class="about-title">A friendlier way to find school information.</h2>
+        <p class="about-lead">
+            The Student Information System brings student and teacher records
+            together in a simple interface designed for everyday use.
+        </p>
+    </header>
+
+    <section class="about-panel" aria-labelledby="about-purpose">
+        <div>
+            <h2 id="about-purpose">Built to keep things clear</h2>
+            <p>
+                Use the student and teacher sections to browse records, search
+                for details, and manage information. The goal is to make common
+                record tasks straightforward and easy to navigate.
+            </p>
+        </div>
+        <aside class="about-aside" aria-label="System sections">
+            <span>Inside the system</span>
+            <strong>Student records</strong>
+            <strong>Teacher directory</strong>
+            <strong>Search and filters</strong>
+        </aside>
+    </section>
+
+    <h2 class="about-section-title">A few useful things you can do</h2>
+    <section class="about-cards" aria-label="System capabilities">
+        <article class="about-card">
+            <h3>Find a student</h3>
+            <p>Browse the student list or narrow it down using the search and course filters.</p>
+        </article>
+        <article class="about-card">
+            <h3>Explore teachers</h3>
+            <p>View teacher details and filter the directory by department.</p>
+        </article>
+        <article class="about-card">
+            <h3>Keep records current</h3>
+            <p>Use the available forms to add, update, and remove records.</p>
+        </article>
+    </section>
+
+    <div class="about-actions">
+        <a class="btn btn-primary btn-lg" href="{% url 'student_list' %}">Browse students</a>
+        <a class="btn btn-outline-primary btn-lg" href="{% url 'teacher_list' %}">Browse teachers</a>
+    </div>
+</main>
+{% endblock %}
